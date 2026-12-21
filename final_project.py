@@ -13,6 +13,7 @@ with Bounded Adaptive Central Reduction Randomization
 -- v2: vectorized attack, more trials, additional performance metrics --
 """
 
+import os
 import time
 import numpy as np
 import matplotlib
@@ -42,7 +43,7 @@ ADAPTIVE_THRESHOLD = 0.048
 ADAPTIVE_STEP_UP = 0.012
 ADAPTIVE_STEP_DOWN = 0.018
 
-NUM_TRIALS = 200
+NUM_TRIALS = 50
 TRACE_STEP = 500
 
 
@@ -211,7 +212,7 @@ def run_experiment(mode, fixed_lambda=None, adaptive=False):
         peak_corr_means.append(float(np.mean(peak_correlations)))
         if adaptive:
             print(f"    {t} traces: success={success_rates[-1]:.2f}  "
-                  f"mean r_max={peak_corr_means[-1]:.4f}  (λ={lam_current:.2f})")
+                  f"mean r_max={peak_corr_means[-1]:.4f}  (lambda={lam_current:.2f})")
         else:
             print(f"    {t} traces: success={success_rates[-1]:.2f}  "
                   f"mean r_max={peak_corr_means[-1]:.4f}")
@@ -351,8 +352,9 @@ def plot_results(central_results, noncentral_results, secure_results, adaptive_r
         ax2.set_ylim([0.15, 0.75])
 
     plt.tight_layout()
-    plt.savefig('/app/output/results.png', dpi=300)
-    print("\n[SUCCESS] Assessment graphs exported to /app/output/results.png")
+    os.makedirs('output', exist_ok=True)   # relative: ./output locally, /app/output in Docker
+    plt.savefig('output/results.png', dpi=300)
+    print("\n[SUCCESS] Assessment graphs exported to output/results.png")
 
 
 # ============================================================================
@@ -369,7 +371,7 @@ def main():
     central_results = run_experiment('central')
     print("\n[2/4] Baseline: Non-Central Reduction")
     noncentral_results = run_experiment('noncentral')
-    print("\n[3/4] Countermeasure: Fixed Secure Reduction (λ = 0.5)")
+    print("\n[3/4] Countermeasure: Fixed Secure Reduction (lambda = 0.5)")
     secure_results = run_experiment('secure', fixed_lambda=LAMBDA_FIXED)
     print("\n[4/4] Countermeasure: Bounded Adaptive Secure Reduction")
     adaptive_results = run_experiment('adaptive', adaptive=True)
@@ -383,10 +385,10 @@ def main():
     rmax_noncentral, std_noncentral = measure_rmax('noncentral')
     rmax_secure, std_secure = measure_rmax('secure', LAMBDA_FIXED)
     rmax_adaptive, std_adaptive = measure_rmax('secure', 0.7)
-    print(f"  Central:      r_max = {rmax_central:.4f} (± {std_central:.4f})")
-    print(f"  Non-central:  r_max = {rmax_noncentral:.4f} (± {std_noncentral:.4f})")
-    print(f"  Fixed secure: r_max = {rmax_secure:.4f} (± {std_secure:.4f})")
-    print(f"  Adaptive:     r_max = {rmax_adaptive:.4f} (± {std_adaptive:.4f})")
+    print(f"  Central:      r_max = {rmax_central:.4f} (+/- {std_central:.4f})")
+    print(f"  Non-central:  r_max = {rmax_noncentral:.4f} (+/- {std_noncentral:.4f})")
+    print(f"  Fixed secure: r_max = {rmax_secure:.4f} (+/- {std_secure:.4f})")
+    print(f"  Adaptive:     r_max = {rmax_adaptive:.4f} (+/- {std_adaptive:.4f})")
 
     print("\n" + "=" * 80)
     print("EXPERIMENT 3: FUNCTIONAL CORRECTNESS")
@@ -420,8 +422,8 @@ def main():
     print("-" * 50)
     print(f"{'No Protection (Central)':<35} {central_rate:.1%}")
     print(f"{'Non-Central Reduction':<35} {noncentral_rate:.1%}")
-    print(f"{'Fixed Secure (λ = 0.5)':<35} {secure_rate:.1%}")
-    print(f"{'Bounded Adaptive (λ ≤ 0.7)':<35} {adaptive_rate:.1%}")
+    print(f"{'Fixed Secure (lambda = 0.5)':<35} {secure_rate:.1%}")
+    print(f"{'Bounded Adaptive (lambda <= 0.7)':<35} {adaptive_rate:.1%}")
 
     reduction = central_rate - adaptive_rate
     print(f"\n{'='*80}")
