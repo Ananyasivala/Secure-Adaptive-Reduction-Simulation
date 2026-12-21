@@ -51,11 +51,13 @@ TRACE_STEP = 500
 # UTILITY FUNCTIONS
 # ============================================================================
 
+_HW_TABLE = np.array([bin(i).count('1') for i in range(1 << 16)], dtype=np.int64)
+
+
 def hamming_weight(x):
+    # 16-bit two's-complement Hamming weight via lookup table (vectorized)
     x = np.atleast_1d(x).astype(np.int64)
-    flat = x.reshape(-1)
-    hw_flat = np.array([bin(int(v) & 0xFFFF).count('1') for v in flat])
-    return hw_flat.reshape(x.shape)
+    return _HW_TABLE[x & 0xFFFF]
 
 
 def central_reduction(x, q=Q):

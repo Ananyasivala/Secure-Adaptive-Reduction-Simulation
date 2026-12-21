@@ -1,0 +1,101 @@
+================================================================================
+HIGHER-ORDER CORRELATION POWER ANALYSIS (HOCPA)
+Bounded Adaptive Central Reduction for Masked Kyber -- v2
+================================================================================
+
+[1/4] Baseline: Central Reduction
+  Running central...
+    500 traces: success=1.00  mean r_max=0.3281
+    1000 traces: success=0.98  mean r_max=0.3274
+    1500 traces: success=1.00  mean r_max=0.3269
+    2000 traces: success=1.00  mean r_max=0.3306
+    2500 traces: success=0.98  mean r_max=0.3266
+    3000 traces: success=1.00  mean r_max=0.3290
+    3500 traces: success=1.00  mean r_max=0.3330
+    4000 traces: success=1.00  mean r_max=0.3330
+    4500 traces: success=0.98  mean r_max=0.3216
+    5000 traces: success=1.00  mean r_max=0.3306
+
+[2/4] Baseline: Non-Central Reduction
+  Running noncentral...
+    500 traces: success=0.90  mean r_max=0.1867
+    1000 traces: success=0.98  mean r_max=0.1733
+    1500 traces: success=0.98  mean r_max=0.1826
+    2000 traces: success=1.00  mean r_max=0.1830
+    2500 traces: success=1.00  mean r_max=0.1784
+    3000 traces: success=1.00  mean r_max=0.1840
+    3500 traces: success=1.00  mean r_max=0.1796
+    4000 traces: success=1.00  mean r_max=0.1812
+    4500 traces: success=0.98  mean r_max=0.1742
+    5000 traces: success=1.00  mean r_max=0.1804
+
+[3/4] Countermeasure: Fixed Secure Reduction (λ = 0.5)
+  Running secure...
+    500 traces: success=0.26  mean r_max=0.1432
+    1000 traces: success=0.56  mean r_max=0.1111
+    1500 traces: success=0.86  mean r_max=0.1075
+    2000 traces: success=0.92  mean r_max=0.1007
+    2500 traces: success=0.94  mean r_max=0.0992
+    3000 traces: success=1.00  mean r_max=0.1037
+    3500 traces: success=1.00  mean r_max=0.1044
+    4000 traces: success=0.98  mean r_max=0.1024
+    4500 traces: success=1.00  mean r_max=0.1060
+    5000 traces: success=1.00  mean r_max=0.1062
+
+[4/4] Countermeasure: Bounded Adaptive Secure Reduction
+  Running adaptive...
+    500 traces: success=0.40  mean r_max=0.1534  (λ=0.45)
+    1000 traces: success=0.40  mean r_max=0.1090  (λ=0.59)
+    1500 traces: success=0.32  mean r_max=0.0834  (λ=0.65)
+    2000 traces: success=0.26  mean r_max=0.0746  (λ=0.65)
+    2500 traces: success=0.44  mean r_max=0.0662  (λ=0.70)
+    3000 traces: success=0.26  mean r_max=0.0600  (λ=0.67)
+    3500 traces: success=0.28  mean r_max=0.0554  (λ=0.68)
+    4000 traces: success=0.34  mean r_max=0.0535  (λ=0.68)
+    4500 traces: success=0.44  mean r_max=0.0507  (λ=0.69)
+    5000 traces: success=0.32  mean r_max=0.0492  (λ=0.69)
+
+[SUCCESS] Assessment graphs exported to output/results.png
+
+================================================================================
+EXPERIMENT 2: PEAK CORRELATION r_max AT N=20000
+================================================================================
+  Central:      r_max = 0.3279 (± 0.0056)
+  Non-central:  r_max = 0.1795 (± 0.0083)
+  Fixed secure: r_max = 0.0975 (± 0.0075)
+  Adaptive:     r_max = 0.0410 (± 0.0075)
+
+================================================================================
+EXPERIMENT 3: FUNCTIONAL CORRECTNESS
+================================================================================
+{'total': 200000, 'central_pct': 100.0, 'noncentral_pct': 100.0, 'secure_pct': 100.0}
+
+================================================================================
+EXPERIMENT 4: COMPUTATIONAL OVERHEAD
+================================================================================
+  Central reduction:  13.3753 ms / 1M values
+  Secure reduction:   38.6743 ms / 1M values
+  Overhead:           189.15%
+
+================================================================================
+EXPERIMENT 5: SIGNAL-TO-NOISE RATIO
+================================================================================
+  Central: SNR = 317.7197  (Var(signal)=10.2941, Var(noise)=0.0324)
+  Secure:  SNR = 240.3206  (Var(signal)=7.7864, Var(noise)=0.0324)
+
+================================================================================
+FINAL RESULTS TABLE (Attack Success Rate @ 5000 traces)
+================================================================================
+
+Protection Mode                     Success Rate   
+--------------------------------------------------
+No Protection (Central)             100.0%
+Non-Central Reduction               100.0%
+Fixed Secure (λ = 0.5)              100.0%
+Bounded Adaptive (λ ≤ 0.7)          32.0%
+
+================================================================================
+Adaptive reduces attacker success rate by 68.0% relative to the unprotected baseline (lower is better for defense).
+================================================================================
+EXPERIMENT COMPLETE
+================================================================================

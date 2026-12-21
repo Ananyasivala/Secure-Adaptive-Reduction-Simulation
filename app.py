@@ -1,45 +1,68 @@
-import streamlit as st
 import io
-import sys
-import matplotlib.pyplot as plt
+import contextlib
+from pathlib import Path
 
-# Force matplotlib to use a non-interactive backend
 import matplotlib
-matplotlib.use('Agg')
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import streamlit as st
 
-# Import your original functions from final_project
-import final_project
+import final_project as fp
+
+SAVED = Path(__file__).parent / "saved"
 
 st.set_page_config(page_title="Kyber HOCPA Simulation", layout="wide")
 
-st.title("🛡️ Bounded Secure Adaptive Reduction Simulation on Masked Kyber")
-st.write("This interactive application runs a Higher-Order Correlation Power Analysis (HOCPA) framework to evaluate side-channel vulnerabilities.")
+st.title("🛡️ Bounded Secure Adaptive Reduction on Masked Kyber")
+st.write(
+    "Higher-Order Correlation Power Analysis (HOCPA) against masked Kyber, "
+    "comparing central, non-central, fixed secure and bounded adaptive reduction."
+)
 
-if st.button("🚀 Execute Simulation Framework", type="primary"):
-    st.subheader("📋 Execution Console Logs")
-    
-    # Visual loading spinner while computations run
-    with st.spinner("Running calculations... please wait (takes around 30-60 seconds)"):
-        # Capture terminal output prints to display them on the webpage
-        old_stdout = sys.stdout
-        sys.stdout = buffer = io.StringIO()
-        
-        try:
-            # Run your main experiment loop
-            final_project.main()
-            
-            # Put terminal text back to normal
-            sys.stdout = old_stdout
-            console_output = buffer.getvalue()
-            
-            # Display text logs cleanly on screen
-            st.code(console_output, language="text")
-            
-            # Display the generated plot automatically
-            st.subheader("📊 Comparative Evaluation Graphs")
-            st.pyplot(plt.gcf())
-            
-        except Exception as e:
-            sys.stdout = old_stdout
-            st.error(f"An error occurred: {e}")
+# ---------------------------------------------------------------- saved results
+st.header("📊 Full results (50 trials per point, 5,000 traces)")
+st.caption("Precomputed, so they load instantly.")
+st.image(str(SAVED / "results.png"), use_container_width=True)
+with st.expander("Console log of the full run"):
+    st.code((SAVED / "run_output.txt").read_text(encoding="utf-8"), language="text")
 
+# ---------------------------------------------------------------- quick live run
+st.header("⚡ Run a quick live simulation")
+st.caption("Small settings finish in seconds. The full run is too heavy for the free hosting tier.")
+
+col1, col2 = st.columns(2)
+trials = col1.slider("Trials per point", 5, 30, 10)
+max_traces = col2.slider("Max power traces", 1000, 5000, 2000, step=500)
+
+if st.button("🚀 Run quick simulation", type="primary"):
+    fp.NUM_TRIALS = trials
+    fp.NUM_TRACES = max_traces
+
+    modes = [
+        ("Central (no protection)", dict(mode="central")),
+        ("Non-central", dict(mode="noncentral")),
+        ("Fixed secure (λ = 0.5)", dict(mode="secure", fixed_lambda=fp.LAMBDA_FIXED)),
+        ("Bounded adaptive", dict(mode="adaptive", adaptive=True)),
+    ]
+    progress = st.progress(0.0, text="Starting...")
+    results, log = [], io.StringIO()
+
+    with contextlib.redirect_stdout(log):
+        for i, (name, kwargs) in enumerate(modes):
+            progress.progress(i / len(modes), text=f"Running {name}...")
+            results.append(fp.run_experiment(**kwargs))
+        fp.plot_results(*results)
+    progress.progress(1.0, text="Done")
+
+    st.pyplot(plt.gcf())
+    plt.close("all")
+
+    st.subheader("Attack success rate at the largest trace count")
+    st.table(
+        {
+            "Protection": [m[0] for m in modes],
+            "Success rate": [f"{r[1][-1]:.0%}" for r in results],
+        }
+    )
+    with st.expander("Console log"):
+        st.code(log.getvalue(), language="text")
